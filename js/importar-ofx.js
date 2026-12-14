@@ -1,4 +1,4 @@
-/* Meu termômetro — importar-ofx.js
+/* Prumo — importar-ofx.js
    Importação de extrato no formato OFX, com sugestão de categorias. */
 
 /* ---------- importar OFX ---------- */

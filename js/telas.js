@@ -1,8 +1,8 @@
-/* Meu termômetro — telas.js
+/* Prumo — telas.js
    Seções recolhíveis e as telas Hoje, Mês, A pagar e Dicas. */
 
 /* ---------- seções recolhíveis ---------- */
-const SK = 'termometro-secoes';
+const SK = 'prumo-secoes';
 let SECS = {};
 try {
   SECS = JSON.parse(localStorage.getItem(SK) || '{}');

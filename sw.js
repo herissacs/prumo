@@ -1,10 +1,10 @@
-/* Meu termômetro — sw.js (service worker)
+/* Prumo — sw.js (service worker)
    Guarda os arquivos do app no aparelho para ele abrir rápido e funcionar sem internet.
    Sempre que mudar algum arquivo do app, aumente o número da VERSAO abaixo:
    assim os aparelhos baixam a versão nova. */
 
-const VERSAO = 'v2';
-const CACHE = 'meu-termometro-' + VERSAO;
+const VERSAO = 'v3';
+const CACHE = 'prumo-' + VERSAO;
 const ARQUIVOS = [
   './',
   'index.html',
@@ -45,7 +45,7 @@ self.addEventListener('activate', e => {
       .keys()
       .then(ks =>
         Promise.all(
-          ks.filter(k => k.startsWith('meu-termometro-') && k !== CACHE).map(k => caches.delete(k)),
+          ks.filter(k => k.startsWith('prumo-') && k !== CACHE).map(k => caches.delete(k)),
         ),
       )
       .then(() => self.clients.claim()),

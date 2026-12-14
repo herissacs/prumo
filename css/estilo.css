@@ -1,4 +1,4 @@
-/* Meu termômetro — estilos
+/* Prumo — estilos
    As cores principais ficam nas variáveis do :root (início do arquivo).
    light-dark(claro, escuro) escolhe a cor conforme o tema. */
 
@@ -1522,5 +1522,37 @@ details.sec .sb {
   }
   .days .dd {
     padding: 0 8px 8px;
+  }
+}
+
+/* Marca: nome, ícone e frase no topo */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand .logo {
+  width: 24px;
+  height: 24px;
+  color: var(--acc);
+  flex: none;
+}
+.brand b {
+  color: var(--ink) !important;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.tagl {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mute);
+  margin-left: 4px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+}
+@media (max-width: 760px) {
+  .tagl {
+    display: none;
   }
 }

@@ -1,6 +1,6 @@
-# Meu termômetro
+# Prumo
 
-App de finanças pessoais que roda direto no navegador, no celular ou no computador. Ele nasceu de uma planilha no estilo "termômetro" e mostra, todo dia, quanto você tem, quanto pode gastar sem deixar o saldo negativo e o que vem pela frente.
+**Suas finanças no rumo.** App de finanças pessoais que roda direto no navegador, no celular ou no computador. Ele nasceu de uma planilha de controle financeiro e mostra, todo dia, quanto você tem, quanto pode gastar sem deixar o saldo negativo e o que vem pela frente.
 
 ## O que ele faz
 
@@ -24,7 +24,7 @@ Por isso, **faça backup**: em **Ajustes → Backup dos dados → Baixar backup*
 1. No repositório, vá em **Settings → Pages**.
 2. Em **Build and deployment**, escolha **Deploy from a branch**.
 3. Selecione a branch **main** e a pasta **/(root)**. Clique em **Save**.
-4. Depois de 1 ou 2 minutos, o site fica disponível em `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
+4. Depois de 1 ou 2 minutos, o site fica disponível em `https://herissacs.github.io/prumo/`.
 
 O GitHub Pages é gratuito para repositórios **públicos**. Em repositório privado, ele precisa de um plano pago do GitHub. Deixar o repositório público mostra só o **código**; os dados de cada pessoa continuam no navegador dela.
 
@@ -44,6 +44,8 @@ python3 -m http.server 8000
 ```
 
 e abra `http://localhost:8000`.
+
+O site publicado fica em **https://herissacs.github.io/prumo/** (depois de ligar o GitHub Pages).
 
 ## Estrutura do projeto
 

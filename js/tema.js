@@ -1,8 +1,8 @@
-/* Meu termômetro — tema.js
+/* Prumo — tema.js
    Modo claro e escuro. */
 
 /* ---------- tema e instalação ---------- */
-const TK = 'termometro-tema';
+const TK = 'prumo-tema';
 const prefT = () => {
   let t = S.cfg.theme;
   if (!t)

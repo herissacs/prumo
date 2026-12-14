@@ -1,9 +1,9 @@
-/* Meu termômetro — armazenamento.js
+/* Prumo — armazenamento.js
    Guarda todos os dados no localStorage deste navegador.
    Nada sai do aparelho: para levar os dados para outro lugar, use o backup
    (exportar e importar um arquivo .json) na tela de Ajustes. */
 
-const LK = 'termometro-v1'; // chave onde os dados ficam guardados
+const LK = 'prumo-v1'; // chave onde os dados ficam guardados
 
 // Lê os dados salvos no navegador para dentro do estado S.
 function carregar() {
@@ -74,11 +74,11 @@ function init() {
 
 // Baixa um arquivo .json com todos os dados.
 function exportar() {
-  const dados = { app: 'meu-termometro', versao: 1, exportadoEm: new Date().toISOString(), dados: S };
+  const dados = { app: 'prumo', versao: 1, exportadoEm: new Date().toISOString(), dados: S };
   const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'meu-termometro-backup-' + today() + '.json';
+  a.download = 'prumo-backup-' + today() + '.json';
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -100,7 +100,7 @@ function importar(file) {
     }
     const d = j && j.dados;
     if (!d || !Array.isArray(d.tx) || typeof d.cfg !== 'object') {
-      flash('Esse arquivo não é um backup do Meu termômetro');
+      flash('Esse arquivo não é um backup do Prumo');
       return;
     }
     const n = (d.tx || []).length;

@@ -1,4 +1,4 @@
-/* Meu termômetro — simulador.js
+/* Prumo — simulador.js
    Simulador "Posso comprar?". */
 
 /* ---------- simulador ---------- */

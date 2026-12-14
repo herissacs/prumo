@@ -1,4 +1,4 @@
-/* Meu termômetro — caixinhas.js
+/* Prumo — caixinhas.js
    Caixinhas (metas, reserva de emergência, poupança), linha do tempo das metas e a tela de Ajustes. */
 
 /* ---------- caixinhas ---------- */

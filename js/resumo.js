@@ -1,4 +1,4 @@
-/* Meu termômetro — resumo.js
+/* Prumo — resumo.js
    Patrimônio, visão anual e o cadastro de contas e categorias. */
 
 /* ---------- resumo: patrimônio, visão anual, contas, categorias ---------- */

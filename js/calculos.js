@@ -1,4 +1,4 @@
-/* Meu termômetro — calculos.js
+/* Prumo — calculos.js
    Motor de cálculo: monta os eventos de cada dia (lançamentos, fixos, faturas), saldos por conta, resumo do mês, cartões e o "pode gastar hoje". */
 
 /* ---------- motor de cálculo ---------- */

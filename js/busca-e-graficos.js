@@ -1,4 +1,4 @@
-/* Meu termômetro — busca-e-graficos.js
+/* Prumo — busca-e-graficos.js
    Gráfico de gastos por categoria e a busca de lançamentos. */
 
 /* ---------- gráfico por categoria e busca ---------- */

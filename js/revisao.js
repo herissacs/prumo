@@ -1,4 +1,4 @@
-/* Meu termômetro — revisao.js
+/* Prumo — revisao.js
    Revisão do mês anterior, com sugestão de gasto diário. */
 
 /* ---------- revisão do mês ---------- */

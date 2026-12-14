@@ -1,4 +1,4 @@
-/* Meu termômetro — formularios.js
+/* Prumo — formularios.js
    Janelas (modal), avisos (toast) e os formulários de lançamento, fixos, cartões e conferência com o banco. */
 
 /* ---------- interface ---------- */

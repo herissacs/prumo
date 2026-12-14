@@ -1,4 +1,4 @@
-/* Meu termômetro — app.js
+/* Prumo — app.js
    Navegação entre as telas, cliques e inicialização do app. */
 
 /* ---------- roteamento e eventos ---------- */

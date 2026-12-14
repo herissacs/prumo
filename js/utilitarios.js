@@ -1,4 +1,4 @@
-/* Meu termômetro — utilitarios.js
+/* Prumo — utilitarios.js
    Constantes, formatação de valores e datas, categorias, contas e o estado (S) com todos os dados. */
 
 const $ = s => document.querySelector(s);

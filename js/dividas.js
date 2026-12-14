@@ -1,4 +1,4 @@
-/* Meu termômetro — dividas.js
+/* Prumo — dividas.js
    Dívidas: quem me deve e quem eu devo, com pagamentos parciais. */
 
 /* ---------- dívidas ---------- */
