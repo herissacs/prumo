@@ -107,7 +107,6 @@ function vHoje() {
     hero +
     `<section><div class="wrap cols">
   ${showRev ? `<div class="full">${reviewCard(prevM, true)}</div>` : ''}
-  ${S.tx.length + S.rec.length >= 5 && (!S.cfg.lastBackup || (Date.now() - new Date(S.cfg.lastBackup + 'T12:00:00')) / 864e5 > 30) ? `<div class="tip full" style="margin:0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>${S.cfg.lastBackup ? 'Faz mais de 30 dias do seu último backup.' : 'Você ainda não fez backup.'} Seus dados ficam só neste navegador.</span><button class="sm" data-a="exportar">Baixar backup</button></div>` : ''}
   ${onb ? `<div class="card full"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Comece por aqui</h3><button class="sm ghost" data-a="onbhide">Esconder</button></div><ol class="steps" style="margin-top:12px">${steps.map(s => `<li class="${s[0] ? 'ok' : ''}">${s[1]}</li>`).join('')}</ol></div>` : ''}
   ${sec(
     'h-hoje',
@@ -141,7 +140,10 @@ function vMes() {
     N2 = v =>
       tight
         ? Math.round(v).toLocaleString('pt-BR')
-        : (Math.round(v * 100) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        : (Math.round(v * 100) / 100).toLocaleString('pt-BR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
   const rows = [];
   let hidden = 0;
   for (let i = 1; i <= dim(M); i++) {

@@ -13,11 +13,16 @@
 - **Ajustes**: backup, várias contas (por exemplo Itaú e Nubank), regras do dia a dia, categorias com cores e limites por categoria.
 - Também tem simulador "Posso comprar?", importação de extrato OFX, modo escuro e instalação como app no celular.
 
-## Seus dados
+## Conta e privacidade
 
-Tudo fica **só no navegador de quem usa** (no `localStorage`). Nada é enviado para servidor nenhum, e cada pessoa que abre o site tem os próprios dados.
+- Cada pessoa entra com **Google** ou com **e-mail e senha**, e os dados ficam salvos na conta: o que você lança no celular aparece no computador.
+- **Criptografia no aparelho:** antes de sair do aparelho, os dados são trancados com a **senha dos dados**, que é diferente da senha de login. No servidor (Supabase) fica só texto embaralhado: ninguém, nem a dona do projeto, consegue ler sem essa senha.
+- **Código de recuperação:** na criação da conta, o app mostra um código. Se a pessoa esquecer a senha dos dados, recupera tudo com ele. **Sem a senha e sem o código, os dados não podem ser recuperados.**
+- **Funciona sem internet:** tudo é salvo primeiro no aparelho (também criptografado) e enviado quando a conexão volta. Se a pessoa mexer em dois aparelhos ao mesmo tempo, as mudanças são juntadas item a item.
+- **Backup em arquivo** (Ajustes): uma cópia extra em `.json`, sem criptografia.
+- **Apagar conta:** em Ajustes, apaga a conta e todos os dados.
 
-Por isso, **faça backup**: em **Ajustes → Backup dos dados → Baixar backup** você baixa um arquivo `.json`. Para levar os dados para outro aparelho, abra o site nele e use **Restaurar backup**. Se você limpar os dados do navegador sem backup, os dados se perdem.
+Para configurar o Supabase (banco de dados, endereços do site e login com Google), siga o [CONFIGURAR-SUPABASE.md](CONFIGURAR-SUPABASE.md).
 
 ## Como publicar no GitHub Pages
 
@@ -37,7 +42,7 @@ Instalado, ele abre como um app e funciona até sem internet.
 
 ## Como rodar no computador
 
-Basta abrir o `index.html` no navegador. Para testar a instalação como app e o modo offline, rode um servidor local na pasta do projeto:
+Rode um servidor local na pasta do projeto (o login e a criptografia não funcionam abrindo o arquivo direto):
 
 ```bash
 python3 -m http.server 8000
@@ -55,8 +60,11 @@ Não tem etapa de build: são arquivos HTML, CSS e JavaScript puros. Os scripts 
 |---|---|
 | `index.html` | A estrutura da página (topo, abas, botão +) |
 | `css/estilo.css` | Todo o visual. As cores principais ficam nas variáveis do início |
+| `js/vendor/supabase.js` | Biblioteca oficial do Supabase (versão 2.119.2), guardada no projeto para funcionar offline |
+| `js/cripto.js` | Criptografia no aparelho: senha dos dados, código de recuperação, chave guardada no aparelho |
+| `js/nuvem.js` | Login, telas de entrada, sincronização com o Supabase e as opções da conta |
 | `js/utilitarios.js` | Formatação de valores e datas, categorias padrão, contas e o estado `S` |
-| `js/armazenamento.js` | Salvar e carregar do navegador, backup |
+| `js/armazenamento.js` | Funções que mudam os dados (criar, editar, excluir) e o backup em arquivo |
 | `js/calculos.js` | O motor: saldos dia a dia, faturas, resumo do mês, "pode gastar hoje" |
 | `js/formularios.js` | Janelas e formulários (lançamento, fixos, cartões, conferir saldo) |
 | `js/telas.js` | Telas Hoje, Mês, A pagar e Dicas |
@@ -71,8 +79,8 @@ Não tem etapa de build: são arquivos HTML, CSS e JavaScript puros. Os scripts 
 | `js/app.js` | Navegação, cliques e inicialização |
 | `sw.js` | Faz o app abrir offline. **Aumente a `VERSAO` sempre que mudar algum arquivo** |
 | `manifest.webmanifest` e `icones/` | Nome, cores e ícones do app instalado |
+| `supabase/configurar.sql` | Cria a tabela dos cofres e as regras de segurança no Supabase |
 
 ## Próximos passos (ideias)
 
-- **Login e sincronização** entre aparelhos (por exemplo com Supabase).
 - **Análise com IA** das finanças, usando a API do Claude por meio de um servidor próprio.

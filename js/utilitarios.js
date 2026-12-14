@@ -143,7 +143,7 @@ const DEF = {
   reviewSeen: '',
   lastBackup: '',
 };
-const S = { tx: [], rec: [], cards: [], goals: [], debts: [], accounts: [], cfg: { ...DEF } };
+const S = { tx: [], rec: [], cards: [], goals: [], debts: [], accounts: [], cfg: { ...DEF }, _del: {} };
 let mode = 'loading',
   C = null,
   mView = ym(today()),

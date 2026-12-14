@@ -289,13 +289,14 @@ function vAjustes() {
     sp = C.spend[C.tM] || {},
     bud = S.cfg.budgets || {};
   const lb = S.cfg.lastBackup;
-  const backup = `<p style="margin:0 0 12px">Seus dados ficam só <b>neste navegador</b>. Se você limpar os dados do navegador, trocar de aparelho ou de navegador, eles não vão junto. Baixe um backup de vez em quando e guarde em um lugar seguro.</p>
+  const backup = `<p style="margin:0 0 12px">Seus dados já ficam salvos na sua conta. O backup é uma cópia extra em arquivo, que você guarda onde quiser. Atenção: o arquivo <b>não é criptografado</b>, então guarde em um lugar seguro.</p>
   <p class="mute" style="margin:0 0 12px;font-size:14px">${lb ? 'Último backup: ' + fDate(lb) + ' ' + lb.slice(0, 4) : 'Você ainda não fez nenhum backup.'}</p>
   <div class="row"><button data-a="exportar">Baixar backup</button><button class="ghost" data-a="importar">Restaurar backup</button></div>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
-  <p class="mute" style="margin:12px 0 0;font-size:13px">Para usar em outro aparelho: baixe o backup aqui, abra o site no outro aparelho e use "Restaurar backup".</p>`;
+  `;
   return `<section><div class="wrap"><h2>Ajustes</h2><div class="cols">
-  ${sec('a-backup', 'Backup dos dados', backup, { open: true, full: true, meta: lb ? 'último em ' + fDate(lb) : 'nenhum ainda' })}
+  ${sec('a-conta', 'Sua conta', contaHtml(), { open: true, full: true, meta: esc((usuario && usuario.email) || '') })}
+  ${sec('a-backup', 'Backup em arquivo', backup, { open: false, meta: lb ? 'último em ' + fDate(lb) : 'nenhum ainda' })}
   ${sec('a-contas', 'Contas', `<ul class="list">${(S.accounts.length ? ACCS() : []).map(a => `<li class="item"><span><span class="dot" style="background:${esc(a.color || '#6d5efc')}"></span><b>${esc(a.name)}</b>${a.def ? ' <small class="mute">principal</small>' : ''}<br><small>saldo hoje ${R(C.balA(a.id, C.T))}</small></span><span class="acts" style="grid-column:auto"><button class="sm ghost" data-a="edacc" data-id="${esc(a.id)}">Editar</button></span></li>`).join('') || '<li class="mute">Você está usando uma conta só. Cadastre suas contas (por exemplo Itaú e Nubank) para ver o saldo de cada uma e transferir entre elas.</li>'}</ul><button class="sm" data-a="addacc" style="margin-top:10px">+ Nova conta</button>`, { open: true })}
   ${sec(
     'a-regras',

@@ -18,7 +18,7 @@ const route = () => {
   return VIEWS[h] ? h : 'hoje';
 };
 function render() {
-  if (mode === 'loading') return;
+  if (mode !== 'app') return;
   syncCats();
   C = compute();
   const r = route();
@@ -246,6 +246,11 @@ document.addEventListener('click', e => {
       fazerbackup: () => {
         exportar();
       },
+      syncagora: syncAgora,
+      trocarsenha: trocarSenhaDados,
+      novocodigo: novoCodigoRecuperacao,
+      sair: sairDaConta,
+      apagarconta: apagarConta,
     })[a] || (() => {})
   )();
 });

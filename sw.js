@@ -3,13 +3,16 @@
    Sempre que mudar algum arquivo do app, aumente o número da VERSAO abaixo:
    assim os aparelhos baixam a versão nova. */
 
-const VERSAO = 'v3';
+const VERSAO = 'v4';
 const CACHE = 'prumo-' + VERSAO;
 const ARQUIVOS = [
   './',
   'index.html',
   'manifest.webmanifest',
   'css/estilo.css',
+  'js/vendor/supabase.js',
+  'js/cripto.js',
+  'js/nuvem.js',
   'js/utilitarios.js',
   'js/armazenamento.js',
   'js/calculos.js',
@@ -44,9 +47,7 @@ self.addEventListener('activate', e => {
     caches
       .keys()
       .then(ks =>
-        Promise.all(
-          ks.filter(k => k.startsWith('prumo-') && k !== CACHE).map(k => caches.delete(k)),
-        ),
+        Promise.all(ks.filter(k => k.startsWith('prumo-') && k !== CACHE).map(k => caches.delete(k))),
       )
       .then(() => self.clients.claim()),
   );
@@ -54,7 +55,8 @@ self.addEventListener('activate', e => {
 
 // Busca primeiro na internet (para pegar atualizações) e usa a cópia guardada se estiver sem conexão.
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  // Só cuida dos arquivos do próprio site; login e dados (Supabase) vão direto para a internet.
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
     fetch(e.request)
       .then(r => {

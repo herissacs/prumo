@@ -1,34 +1,29 @@
 /* Prumo — armazenamento.js
-   Guarda todos os dados no localStorage deste navegador.
-   Nada sai do aparelho: para levar os dados para outro lugar, use o backup
-   (exportar e importar um arquivo .json) na tela de Ajustes. */
+   Funções que mudam os dados. Toda mudança:
+   1) atualiza o estado S na memória e redesenha a tela;
+   2) marca o item com a hora da mudança (_u), para mesclar certo entre aparelhos;
+   3) avisa a nuvem (mudou(), em nuvem.js), que salva no aparelho e envia para a conta.
+   Aqui também ficam o backup em arquivo (exportar e importar). */
 
-const LK = 'prumo-v1'; // chave onde os dados ficam guardados
+const agora = () => Date.now();
 
-// Lê os dados salvos no navegador para dentro do estado S.
-function carregar() {
-  try {
-    const j = JSON.parse(localStorage.getItem(LK) || '{}');
-    LISTS.forEach(k => {
-      S[k] = Array.isArray(j[k]) ? j[k] : [];
-    });
-    S.cfg = { ...DEF, ...(j.cfg || {}) };
-  } catch (e) {
-    flash('Não consegui ler os dados salvos neste navegador.');
-  }
+// Troca todos os dados de S pelos de um objeto (vindo da conta, do aparelho ou de um backup).
+function aplicarDados(d) {
+  d = d || {};
+  LISTS.forEach(k => {
+    S[k] = Array.isArray(d[k]) ? d[k] : [];
+  });
+  S.cfg = { ...DEF, ...(d.cfg || {}) };
+  S._del = { ...(d._del || {}) };
 }
 
-// Grava o estado S inteiro no navegador.
 function salvar() {
-  try {
-    localStorage.setItem(LK, JSON.stringify(S));
-  } catch (e) {
-    flash('Não consegui salvar: o armazenamento do navegador está cheio ou bloqueado.');
-  }
+  mudou();
 }
 
 // Cria ou atualiza um item de uma lista (tx, rec, cards, goals, debts, accounts).
 function put(k, o) {
+  o = { ...o, _u: agora() };
   const i = S[k].findIndex(x => x.id === o.id);
   if (i >= 0) S[k][i] = o;
   else S[k].push(o);
@@ -38,7 +33,9 @@ function put(k, o) {
 
 // Igual ao put, para vários itens de uma vez (por exemplo, na importação de extrato).
 function putMany(k, list) {
-  for (const o of list) {
+  const t = agora();
+  for (let o of list) {
+    o = { ...o, _u: t };
     const i = S[k].findIndex(x => x.id === o.id);
     if (i >= 0) S[k][i] = o;
     else S[k].push(o);
@@ -47,10 +44,11 @@ function putMany(k, list) {
   salvar();
 }
 
-// Exclui um item, com opção de desfazer.
+// Exclui um item, com opção de desfazer. A exclusão fica registrada para valer nos outros aparelhos.
 function del(k, id) {
   const o = S[k].find(x => x.id === id);
   S[k] = S[k].filter(x => x.id !== id);
+  S._del = { ...(S._del || {}), [k + ':' + id]: agora() };
   render();
   salvar();
   flash('Item excluído', () => o && put(k, o));
@@ -58,23 +56,20 @@ function del(k, id) {
 
 // Muda as configurações (saldo conferido, regras, categorias, tema…).
 function setCfg(p) {
-  S.cfg = { ...S.cfg, ...p };
+  S.cfg = { ...S.cfg, ...p, _u: agora() };
   render();
   salvar();
 }
 
 function init() {
-  mode = 'local';
-  carregar();
-  $('#store').textContent = 'Salvo neste navegador';
-  render();
+  iniciarNuvem();
 }
 
-/* ---------- backup ---------- */
+/* ---------- backup em arquivo ---------- */
 
-// Baixa um arquivo .json com todos os dados.
+// Baixa um arquivo .json com todos os dados (sem criptografia: guarde em lugar seguro).
 function exportar() {
-  const dados = { app: 'prumo', versao: 1, exportadoEm: new Date().toISOString(), dados: S };
+  const dados = { app: 'prumo', versao: 2, exportadoEm: new Date().toISOString(), dados: S };
   const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -87,7 +82,7 @@ function exportar() {
   flash('Backup baixado');
 }
 
-// Lê um arquivo de backup e, depois de confirmar, substitui os dados atuais.
+// Lê um arquivo de backup e, depois de confirmar, substitui os dados atuais (em todos os aparelhos).
 function importar(file) {
   const fr = new FileReader();
   fr.onload = () => {
@@ -106,15 +101,25 @@ function importar(file) {
     const n = (d.tx || []).length;
     modal(
       'Restaurar backup',
-      `<p style="margin:0">O arquivo tem <b>${n}</b> ${n === 1 ? 'lançamento' : 'lançamentos'}${j.exportadoEm ? ' e foi gerado em ' + esc(new Date(j.exportadoEm).toLocaleDateString('pt-BR')) : ''}.</p>
-       <p class="neg" style="margin:0"><b>Isso substitui todos os dados que estão neste navegador agora.</b></p>`,
+      `<p style="margin:0">O arquivo tem <b>${n}</b> ${n === 1 ? 'lançamento' : 'lançamentos'}${
+        j.exportadoEm ? ' e foi gerado em ' + esc(new Date(j.exportadoEm).toLocaleDateString('pt-BR')) : ''
+      }.</p>
+       <p class="neg" style="margin:0"><b>Isso substitui todos os seus dados atuais, em todos os aparelhos.</b></p>`,
       () => {
+        // O que existia e não está no backup fica marcado como excluído, para sumir dos outros aparelhos também.
+        const t0 = agora(),
+          antes = {};
+        LISTS.forEach(k => S[k].forEach(o => (antes[k + ':' + o.id] = t0)));
+        aplicarDados(d);
+        LISTS.forEach(k => S[k].forEach(o => delete antes[k + ':' + o.id]));
+        const t = agora();
         LISTS.forEach(k => {
-          S[k] = Array.isArray(d[k]) ? d[k] : [];
+          S[k] = S[k].map(o => ({ ...o, _u: t }));
         });
-        S.cfg = { ...DEF, ...(d.cfg || {}) };
-        salvar();
+        S.cfg._u = t;
+        S._del = antes;
         render();
+        salvar();
         flash('Backup restaurado');
       },
       'Substituir meus dados',
