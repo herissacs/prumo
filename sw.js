@@ -3,7 +3,7 @@
    Sempre que mudar algum arquivo do app, aumente o número da VERSAO abaixo:
    assim os aparelhos baixam a versão nova. */
 
-const VERSAO = 'v4';
+const VERSAO = 'v5';
 const CACHE = 'prumo-' + VERSAO;
 const ARQUIVOS = [
   './',

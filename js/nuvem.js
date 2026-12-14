@@ -459,9 +459,12 @@ const LOGO =
 
 function erroBanco(e) {
   const m = String((e && (e.message || e.code)) || '');
-  if (/relation|does not exist|cofres/i.test(m))
-    return 'O banco de dados ainda não foi configurado. Rode o arquivo supabase/configurar.sql no Supabase.';
-  return 'Não consegui falar com o servidor. Confira a internet e tente de novo.';
+  const det = ' (detalhe: ' + m.slice(0, 160) + ')';
+  if (/permission denied/i.test(m))
+    return 'O banco existe, mas falta a permissão de acesso. Rode de novo o arquivo supabase/configurar.sql no Supabase.' + det;
+  if (/relation|does not exist|schema cache|cofres/i.test(m))
+    return 'O banco de dados ainda não foi configurado. Rode o arquivo supabase/configurar.sql no Supabase.' + det;
+  return 'Não consegui falar com o servidor. Confira a internet e tente de novo.' + (m ? det : '');
 }
 function erroLogin(e) {
   const m = String((e && e.message) || '');

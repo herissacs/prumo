@@ -21,6 +21,9 @@ create table if not exists public.cofres (
   atualizado_em timestamptz not null default now()
 );
 
+-- Permite que pessoas logadas usem a tabela (as regras abaixo limitam cada uma ao próprio cofre).
+grant select, insert, update, delete on table public.cofres to authenticated;
+
 -- 2) Segurança por linha: cada pessoa só enxerga e muda o próprio cofre.
 alter table public.cofres enable row level security;
 
