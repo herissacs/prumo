@@ -3,7 +3,7 @@
    Sempre que mudar algum arquivo do app, aumente o número da VERSAO abaixo:
    assim os aparelhos baixam a versão nova. */
 
-const VERSAO = 'v1';
+const VERSAO = 'v2';
 const CACHE = 'meu-termometro-' + VERSAO;
 const ARQUIVOS = [
   './',

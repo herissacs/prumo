@@ -135,6 +135,13 @@ function vMes() {
   const M = mView,
     s = monthSum(M),
     T = C.T;
+  // Valores sem "R$" para caber no celular; sem a coluna Diário quando não há gasto diário previsto.
+  const noD = !s.daily,
+    tight = !noD && innerWidth < 460,
+    N2 = v =>
+      tight
+        ? Math.round(v).toLocaleString('pt-BR')
+        : (Math.round(v * 100) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const rows = [];
   let hidden = 0;
   for (let i = 1; i <= dim(M); i++) {
@@ -162,7 +169,7 @@ function vMes() {
       hidden++;
       continue;
     }
-    rows.push(`<details class="${d === T ? 'today' : d < T ? 'past' : ''}"${d === T ? ' open' : ''}><summary><span>${i}</span><span class="pos">${inn ? R(inn) : ''}</span><span class="neg">${out ? R(out) : ''}</span><span class="mute">${dl ? R(dl) : ''}</span><span class="${b < 0 ? 'neg' : ''}" style="font-weight:800">${R(b)}</span></summary>
+    rows.push(`<details class="${d === T ? 'today' : d < T ? 'past' : ''}"${d === T ? ' open' : ''}><summary><span>${i}</span><span class="pos">${inn ? N2(inn) : ''}</span><span class="neg">${out ? N2(out) : ''}</span>${noD ? '' : `<span class="mute">${dl ? N2(dl) : ''}</span>`}<span class="${b < 0 ? 'neg' : ''}" style="font-weight:700">${N2(b)}</span></summary>
     <div class="dd">${items.length ? `<ul class="list">${items.join('')}</ul>` : '<p class="mute">Sem lançamentos.</p>'}${d > T && dl ? `<p class="mute">Previsão de gasto diário: ${R(dl)}</p>` : ''}</div></details>`);
   }
   return `<section><div class="wrap">
@@ -171,7 +178,7 @@ function vMes() {
   <div class="sum"><div>Entradas<b class="pos">${R(s.inn)}</b></div><div>Saídas<b>${R(s.out + s.daily)}</b>${s.daily ? `<small>inclui ${R(s.daily)} de gasto diário previsto</small>` : ''}</div><div class="${s.perf < 0 ? 'bad' : 'hl'}">Economia<b>${s.pct == null ? '—' : s.pct.toFixed(0) + '%'}</b><small>sobra ${R(s.perf)} · meta ${S.cfg.savePct || 0}%</small></div><div>Saldo no fim<b class="${s.end < 0 ? 'neg' : ''}">${R(s.end)}</b></div></div>
   <div class="row" style="justify-content:flex-end;margin:-4px 0 16px"><button class="sm ghost" data-a="import">Importar extrato (OFX)</button></div>
   <div class="cols">
-  ${sec('m-dias', 'Dia a dia', `<div class="days"><div class="dhead"><span>Dia</span><span>Entrada</span><span>Saída</span><span>Diário</span><span>Saldo</span></div>${rows.join('')}</div>${hidden || allDays ? `<button class="sm ghost" data-a="alldays" style="margin-top:10px">${allDays ? 'Mostrar só dias com movimento' : 'Ver todos os dias (' + hidden + ' sem movimento)'}</button>` : ''}`, { open: true })}
+  ${sec('m-dias', 'Dia a dia', `<p class="mute" style="margin:0 0 6px;font-size:13px">Valores em R$${tight ? ', arredondados para caber na tela' : ''}</p><div class="days${noD ? ' nod' : ''}"><div class="dhead"><span>Dia</span><span>Entrada</span><span>Saída</span>${noD ? '' : '<span>Diário</span>'}<span>Saldo</span></div>${rows.join('')}</div>${hidden || allDays ? `<button class="sm ghost" data-a="alldays" style="margin-top:10px">${allDays ? 'Mostrar só dias com movimento' : 'Ver todos os dias (' + hidden + ' sem movimento)'}</button>` : ''}`, { open: true })}
   <div class="stack">
   ${sec('m-saldo', 'Saldo ao longo do mês', '<svg id="chart" width="100%" height="200" role="img" aria-label="Gráfico do saldo ao longo do mês"></svg>', { open: false })}
   ${sec('m-cat', 'Gastos por categoria', catChart(M), { open: false, meta: R(Object.values(C.spend[M] || {}).reduce((a, v) => a + v, 0)) })}

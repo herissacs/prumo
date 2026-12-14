@@ -477,8 +477,8 @@ main section {
 .days summary,
 .dhead {
   display: grid;
-  grid-template-columns: 2.4em repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: 2em repeat(4, minmax(0, 1fr));
+  gap: 8px;
   padding: 8px 10px;
   cursor: pointer;
   list-style: none;
@@ -1499,4 +1499,28 @@ details.sec .sb {
 }
 .bar .tgt {
   background: var(--ink);
+}
+
+/* Lista dia a dia: sem a coluna Diário, e nada sobreposto no celular */
+.days.nod summary,
+.days.nod .dhead {
+  grid-template-columns: 2em repeat(3, minmax(0, 1fr));
+}
+.days summary > span,
+.dhead > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 480px) {
+  .days summary,
+  .dhead {
+    font-size: 13px;
+    gap: 6px;
+    padding: 8px;
+    letter-spacing: -0.01em;
+  }
+  .days .dd {
+    padding: 0 8px 8px;
+  }
 }
