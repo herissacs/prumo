@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meu termômetro</title>
+<meta name="description" content="App de finanças pessoais: saldo do dia, quanto dá para gastar, faturas de cartão, caixinhas, dívidas e metas.">
+<meta name="theme-color" content="#6d5efc">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
+
+</head>
+<body>
+<header><div class="wrap"><h1>Meu <b>termômetro</b></h1><div class="hdr-r"><span id="store">Carregando…</span><button class="sm ghost" id="instBtn" hidden>Instalar app</button><a class="sm gear" href="#ajustes" id="gearBtn">Ajustes</a><button class="sm ghost" id="themeBtn">Modo escuro</button></div>
+<nav class="tabs" id="tabs"><a href="#hoje">Hoje</a><a href="#mes">Mês</a><a href="#pagar">A pagar</a><a href="#metas">Caixinhas</a><a href="#dicas">Dicas</a><a href="#resumo">Resumo</a></nav></div></header>
+
+<main id="view"><section><div class="wrap"><p class="mute">Carregando…</p></div></section></main>
+
+<button class="fab" id="fab" aria-label="Lançar gasto ou receita">+</button>
+<div class="modal" id="modal" hidden><form id="mform"></form></div>
+<div class="toast" id="toast" hidden><span id="tmsg"></span><button class="sm" id="tundo">Desfazer</button></div>
+
+<!-- Os scripts são carregados nesta ordem: cada um usa funções dos anteriores. -->
+<script src="js/utilitarios.js"></script>
+<script src="js/armazenamento.js"></script>
+<script src="js/calculos.js"></script>
+<script src="js/formularios.js"></script>
+<script src="js/telas.js"></script>
+<script src="js/caixinhas.js"></script>
+<script src="js/dividas.js"></script>
+<script src="js/busca-e-graficos.js"></script>
+<script src="js/importar-ofx.js"></script>
+<script src="js/revisao.js"></script>
+<script src="js/tema.js"></script>
+<script src="js/resumo.js"></script>
+<script src="js/simulador.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
