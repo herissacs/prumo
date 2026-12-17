@@ -41,17 +41,19 @@ function simTx(fd) {
     boxId: '',
   };
 }
-function simMeasure() {
+const SIM_DIAS = 60;
+function simMeasure(until, from) {
   const I = todayInfo();
   let minB = Infinity,
     minD = null,
     safe = Infinity;
-  const d0 = new Date(C.T + 'T12:00:00');
-  for (let i = 0; i < 60; i++) {
+  const d0 = new Date((from || C.T) + 'T12:00:00');
+  for (let i = 0; ; i++) {
     const x = new Date(d0);
     x.setDate(x.getDate() + i);
-    const k = isoD(x),
-      b = C.balND(k);
+    const k = isoD(x);
+    if (i >= SIM_DIAS && (!until || k > until)) break;
+    const b = C.balND(k);
     if (b < minB) {
       minB = b;
       minD = k;
@@ -60,15 +62,74 @@ function simMeasure() {
   }
   return { safe, minB, minD, neg: I.neg, end: C.bal(dayOf(C.tM, 31)), cap: capacity() };
 }
-function simWith(t) {
+/* roda fn com a compra simulada incluída nos cálculos */
+function simRun(t, fn) {
   const keep = C;
-  const a = simMeasure();
   S.tx.push({ ...t, id: '__sim', at: Date.now() });
-  C = compute();
-  const b = simMeasure();
-  S.tx.pop();
-  C = keep;
-  return { a, b };
+  try {
+    C = compute();
+    return fn();
+  } finally {
+    S.tx.pop();
+    C = keep;
+  }
+}
+function simWith(t, until, from) {
+  return { a: simMeasure(until, from), b: simRun(t, () => simMeasure(until, from)) };
+}
+const plus = (d, n) => {
+  const x = new Date(d + 'T12:00:00');
+  x.setDate(x.getDate() + n);
+  return isoD(x);
+};
+/* a maior saída entre a compra e o dia do saldo mais baixo (sem contar a própria compra) */
+function simCulpado(from, to) {
+  let best = null;
+  for (let d = from < C.T ? C.T : from; d <= to; d = plus(d, 1))
+    for (const e of C.ev[d] || [])
+      if (e.amt < 0 && e.src !== 'tr' && !(e.ref && e.ref.id === '__sim') && (!best || e.amt < best.amt))
+        best = { ...e, d };
+  return best;
+}
+/* maior valor (com a mesma forma de pagamento) que mantém o saldo positivo */
+function simMaxHoje(t) {
+  if (!(simWith({ ...t, amount: 1 }).b.minB >= 0)) return 0;
+  let lo = 1,
+    hi = t.amount;
+  for (let i = 0; i < 16 && hi - lo > 1; i++) {
+    const m = (lo + hi) / 2;
+    if (simWith({ ...t, amount: m }).b.minB >= 0) lo = m;
+    else hi = m;
+  }
+  return Math.floor(lo);
+}
+/* primeiro dia (com entrada de dinheiro) a partir do qual dá para comprar à vista e o saldo não fica negativo */
+function simQuando(t) {
+  const acc = t.acc || defAcc(),
+    fim = plus(C.T, 180);
+  for (let d = plus(t.date, 1); d <= fim; d = plus(d, 1)) {
+    if (!(C.ev[d] || []).some(e => e.amt > 0 && e.src !== 'tr' && e.cat !== 'Resgate')) continue;
+    const r = simRun({ ...t, pay: 'pix', cardId: '', acc, inst: 1, date: d }, () =>
+      simMeasure(plus(d, SIM_DIAS), d),
+    );
+    if (r.minB >= 0) return d;
+  }
+  return null;
+}
+/* meses em que a sobra deixa de cobrir o planejado para as caixinhas */
+function simMetas(t) {
+  const open = S.goals.filter(g => g.deadline && tgtOf(g) > 0).map(g => goalPlan(g));
+  if (!open.length) return [];
+  const meses = [...Array(12)].map((_, i) => addM(C.tM, i));
+  const antes = meses.map(M => monthSum(M).econ),
+    depois = simRun(t, () => meses.map(M => monthSum(M).econ));
+  const out = [];
+  meses.forEach((M, i) => {
+    const plano = open.reduce((a, P) => a + (P.plan[M] || 0), 0);
+    if (plano > 0 && depois[i] < antes[i] - 0.5 && depois[i] < plano)
+      out.push({ M, plano, antes: antes[i], depois: depois[i], cabia: antes[i] >= plano });
+  });
+  return out;
 }
 function simulate(f) {
   const out = f.querySelector('#simOut');
@@ -80,24 +141,85 @@ function simulate(f) {
     return;
   }
   const { a, b } = simWith(t);
-  let alt = '';
-  if (b.minB < 0 && S.cards.length) {
-    const cid = t.pay === 'cartao' ? t.cardId : S.cards[0].id;
-    for (let n = Math.max(2, t.inst + 1); n <= 12; n++) {
-      const r = simWith({ ...t, pay: 'cartao', cardId: cid, acc: '', inst: n });
-      if (r.b.minB >= 0) {
-        alt = `Parcelando em <b>${n}x</b> no ${esc(S.cards.find(c => c.id === cid).name)} (${esc(R(t.amount / n))}/mês) o saldo não fica negativo.`;
-        break;
+  const cardName = id => esc((S.cards.find(c => c.id === id) || {}).name || 'cartão');
+  const nao = b.minB < 0,
+    aperta = !nao && (b.safe < a.safe * 0.6 || (+S.cfg.dailyMax && b.safe < +S.cfg.dailyMax));
+  const v = nao
+    ? ['warn', 'Não recomendo agora']
+    : aperta
+      ? ['', 'Cabe, mas aperta']
+      : ['good', 'Pode comprar'];
+  const porque = [],
+    quando = [];
+  if (nao) {
+    if (a.minB < 0) {
+      const c = simCulpado(C.T, a.minD);
+      porque.push(
+        `Mesmo sem essa compra, seu saldo já fica negativo em ${fDate(a.minD)} (<b class="neg">${esc(R(a.minB))}</b>).` +
+          (c
+            ? ` Nesse período sai <b>${esc(c.desc || c.cat)}</b> (${esc(R(-c.amt))}, dia ${fDate(c.d)}).`
+            : ''),
+      );
+      porque.push(
+        `Faltam <b>${esc(R(-a.minB))}</b> só para não ficar no vermelho, antes de pensar na compra.`,
+      );
+    } else {
+      const c = simRun(t, () => simCulpado(t.date, b.minD));
+      porque.push(
+        `Com a compra, o saldo fica em <b class="neg">${esc(R(b.minB))}</b> em ${fDate(b.minD)}.` +
+          (c
+            ? ` Nesse período sai <b>${esc(c.desc || c.cat)}</b> (${esc(R(-c.amt))}, dia ${fDate(c.d)}).`
+            : ''),
+      );
+      porque.push(`Faltam <b>${esc(R(-b.minB))}</b> para a compra caber sem deixar a conta no vermelho.`);
+      const max = simMaxHoje(t);
+      if (max > 0)
+        quando.push(
+          `<b>Hoje cabe até ${esc(R(max))}</b>${t.pay === 'cartao' ? ` no ${cardName(t.cardId)}${t.inst > 1 ? ` em ${t.inst}x` : ''}` : ' à vista'}.`,
+        );
+    }
+    const q = simQuando(t);
+    quando.push(
+      q
+        ? `<b>À vista a partir de ${fDate(q)}</b>: com o dinheiro que entra nesse dia, o saldo não fica negativo depois da compra.`
+        : 'À vista, não cabe nos próximos 6 meses.',
+    );
+    if (a.minB >= 0 && S.cards.length) {
+      const cid = t.pay === 'cartao' ? t.cardId : S.cards[0].id;
+      for (let n = Math.max(2, t.inst + 1); n <= 12; n++) {
+        const r = simWith({ ...t, pay: 'cartao', cardId: cid, acc: '', inst: n });
+        if (r.b.minB >= 0) {
+          quando.push(
+            `<b>Parcelando em ${n}x</b> no ${cardName(cid)} (${esc(R(t.amount / n))}/mês), dá para comprar já.`,
+          );
+          break;
+        }
       }
     }
+  } else {
+    porque.push(
+      `Depois da compra, o saldo mais baixo dos próximos ${SIM_DIAS} dias seria <b>${esc(R(b.minB))}</b>, em ${fDate(b.minD)}.`,
+    );
+    if (aperta)
+      porque.push(
+        `O quanto você pode gastar por dia cai de ${esc(R(Math.max(0, a.safe)))} para <b>${esc(R(Math.max(0, b.safe)))}</b>.`,
+      );
   }
-  const v =
-    b.minB < 0
-      ? ['warn', 'Não recomendo agora', `Seu saldo ficaria negativo em ${fDate(b.minD)} (${R(b.minB)}).`]
-      : b.safe < a.safe * 0.6 || (+S.cfg.dailyMax && b.safe < +S.cfg.dailyMax)
-        ? ['', 'Cabe, mas aperta', `O quanto você pode gastar por dia cai bastante.`]
-        : ['good', 'Pode comprar', 'O saldo continua positivo nos próximos 60 dias.'];
+  const metas = a.minB >= 0 ? simMetas(t) : [];
+  metas
+    .slice(0, 2)
+    .forEach(m =>
+      porque.push(
+        `Metas em ${ms2(m.M)}: a sobra prevista ${m.cabia ? 'cobria' : 'já não cobria'} os ${esc(R(m.plano))} planejados para as caixinhas e cai para <b>${esc(R(m.depois))}</b>${m.cabia ? '. Para não atrasar, a meta precisa de ajuste' : ''}.`,
+      ),
+    );
   const ln = (l, x, y) => `<div class="sl"><span>${l}</span><span>${x} → <b>${y}</b></span></div>`;
-  out.innerHTML = `<div class="tip ${v[0]}"><b>${v[1]}.</b> ${v[2]}${alt ? '<br>' + alt : ''}</div>
+  const lista = (tit, xs) =>
+    xs.length
+      ? `<p class="simt">${tit}</p><ul class="simu">${xs.map(x => `<li>${x}</li>`).join('')}</ul>`
+      : '';
+  out.innerHTML = `<div class="tip ${v[0]}"><b>${v[1]}.</b></div>
+  ${lista(nao ? 'Por que não' : 'Por quê', porque)}${lista('Quando dá', quando)}
+  <p class="simt">Antes → depois da compra</p>
   ${ln('Pode gastar por dia', esc(R(Math.max(0, a.safe))), esc(R(Math.max(0, b.safe))))}${ln('Saldo mais baixo (60 dias)', esc(R(a.minB)), esc(R(b.minB)))}${ln('Saldo no fim do mês', esc(R(a.end)), esc(R(b.end)))}${ln('Sobra média por mês', esc(R(a.cap)), esc(R(b.cap)))}`;
 }

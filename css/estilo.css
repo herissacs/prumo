@@ -1690,3 +1690,18 @@ button.link {
   font-weight: 400;
   opacity: 0.85;
 }
+.simt {
+  margin: 14px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.simu {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.simu li + li {
+  margin-top: 6px;
+}
