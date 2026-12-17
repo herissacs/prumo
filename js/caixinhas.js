@@ -246,7 +246,7 @@ function boxCard(g) {
     t === 'reserva' && g.res
       ? `<p class="mute" style="margin:4px 0 0;font-size:14px">${g.res.mode === 'valor' ? 'Valor definido por você' : g.res.mode === 'salario' ? `${g.res.months} × salário de ${R(g.res.base)}` : `${g.res.months} × custo do mês (${R(fixedCost())})`}</p>`
       : '';
-  return `<div class="card"><div class="row" style="justify-content:space-between"><span class="tag">${esc(BOX_T[t])}</span>${P.target ? `<b>${pct.toFixed(0)}%</b>` : ''}</div>
+  return `<div class="card"><div class="row" style="justify-content:space-between"><span class="tag btag">${ic(BOX_IC[t] || 'porquinho')}${esc(BOX_T[t])}</span>${P.target ? `<b>${pct.toFixed(0)}%</b>` : ''}</div>
   <h3 style="margin:10px 0 4px">${esc(g.name)}</h3><div class="big" style="font-size:30px">${R(P.saved)}</div>
   ${P.target ? `<p style="margin:6px 0">de ${R(P.target)}${g.deadline ? ' · prazo ' + mName(g.deadline) : ''}</p><div class="prog"><i style="width:${pct}%"></i></div>` : '<p class="mute" style="margin:6px 0">Sem objetivo definido</p>'}${resTxt}
   ${P.target && P.rem <= 0 ? '<p><b class="pos">Objetivo atingido!</b></p>' : P.overdue ? `<p><b class="neg">O prazo passou e faltam ${R(P.rem)}.</b> Edite o prazo para recalcular.</p>` : P.months.length ? `<p class="sug">Sugestão: <b>${R(P.per)}/mês</b> de ${ms2(P.months[0])} a ${ms2(g.deadline)} (${P.months.length} ${P.months.length > 1 ? 'meses' : 'mês'})${P.depThis ? ` · neste mês você já guardou ${R(P.depThis)}` : ''}</p>${cap > 0 ? `<p style="margin:0">${P.per <= cap ? `<span class="pos">Cabe na sua sobra média prevista (${R(cap)}/mês).</span>` : `<span class="neg">Sua sobra média prevista é ${R(cap)}/mês: veja a aba Dicas.</span>`}</p>` : ''}` : P.target ? `<p class="mute">Faltam ${R(P.rem)}. Defina um prazo para ver quanto guardar por mês.</p>` : ''}
@@ -265,10 +265,10 @@ function vMetas() {
   const res = S.goals.find(g => bType(g) === 'reserva');
   const sp = C.spend[C.tM] || {},
     bud = S.cfg.budgets || {};
-  return `<section><div class="wrap"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">Caixinhas</h2><button data-a="addbox">+ Nova caixinha</button></div>
+  return `<section><div class="wrap"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">Caixinhas</h2><button data-a="addbox">${ic('mais')}Nova caixinha</button></div>
   <div class="sum"><div>Guardado em caixinhas<b class="pos">${R(tot)}</b></div><div>Guardado neste mês<b>${R(mes)}</b></div><div>Disponível na conta hoje<b>${R(C.bal(C.T))}</b></div></div>
   <div class="grid">${S.goals.map(boxCard).join('')}
-  ${res ? '' : `<div class="card"><h3>Reserva de emergência</h3><p>Uma reserva cobre imprevistos sem mexer nas metas. O app calcula o valor pelo seu salário ou pelo custo do mês, vezes os meses que você escolher (o comum é de 3 a 6).</p><button data-a="addres">Criar minha reserva</button></div>`}
+  ${res ? '' : `<div class="card"><h3 class="ich">${ic('escudo')}Reserva de emergência</h3><p>Uma reserva cobre imprevistos sem mexer nas metas. O app calcula o valor pelo seu salário ou pelo custo do mês, vezes os meses que você escolher (o comum é de 3 a 6).</p><button data-a="addres">Criar minha reserva</button></div>`}
   ${S.goals.length ? '' : '<div class="card"><p>Crie caixinhas para metas com prazo (uma viagem), poupança ou investimentos. Tudo que você guarda nelas sai do saldo disponível, para você ver só o que pode gastar.</p></div>'}</div>
   <div class="cols" style="margin-top:20px">
   ${(() => {
@@ -291,7 +291,7 @@ function vAjustes() {
   const lb = S.cfg.lastBackup;
   const backup = `<p style="margin:0 0 12px">Seus dados já ficam salvos na sua conta. O backup é uma cópia extra em arquivo, que você guarda onde quiser. Atenção: o arquivo <b>não é criptografado</b>, então guarde em um lugar seguro.</p>
   <p class="mute" style="margin:0 0 12px;font-size:14px">${lb ? 'Último backup: ' + fDate(lb) + ' ' + lb.slice(0, 4) : 'Você ainda não fez nenhum backup.'}</p>
-  <div class="row"><button data-a="exportar">Baixar backup</button><button class="ghost" data-a="importar">Restaurar backup</button></div>
+  <div class="row"><button data-a="exportar">${ic('baixar')}Baixar backup</button><button class="ghost" data-a="importar">${ic('enviar')}Restaurar backup</button></div>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
   `;
   return `<section><div class="wrap"><h2>Ajustes</h2><div class="cols">

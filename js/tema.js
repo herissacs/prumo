@@ -25,7 +25,8 @@ function applyTheme() {
   r.style.colorScheme = e;
   const b = $('#themeBtn');
   if (b) {
-    b.textContent = e === 'dark' ? 'Modo claro' : 'Modo escuro';
+    b.innerHTML =
+      e === 'dark' ? ic('sol') + '<span>Modo claro</span>' : ic('lua') + '<span>Modo escuro</span>';
     b.setAttribute('aria-pressed', String(e === 'dark'));
   }
 }

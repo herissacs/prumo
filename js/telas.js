@@ -8,7 +8,7 @@ try {
   SECS = JSON.parse(localStorage.getItem(SK) || '{}');
 } catch (e) {}
 const sec = (id, title, body, o = {}) =>
-  `<details class="sec${o.full ? ' full' : ''}" data-sec="${id}"${(SECS[id] ?? o.open) ? ' open' : ''}><summary><span class="st">${title}</span>${o.meta != null ? `<span class="sm2">${o.meta}</span>` : ''}<span class="chev" aria-hidden="true"></span></summary><div class="sb">${body}</div></details>`;
+  `<details class="sec${o.full ? ' full' : ''}" data-sec="${id}"${(SECS[id] ?? o.open) ? ' open' : ''}><summary>${SEC_IC[id] ? ic(SEC_IC[id], 'sic') : ''}<span class="st">${title}</span>${o.meta != null ? `<span class="sm2">${o.meta}</span>` : ''}<span class="chev" aria-hidden="true"></span></summary><div class="sb">${body}</div></details>`;
 let MORE = {},
   allDays = false;
 const listMore = (id, arr, n = 3) =>
@@ -91,7 +91,7 @@ function vHoje() {
    <div class="meterbar" role="img" aria-label="Gasto de hoje: ${Math.round(pct)}% do limite"><i style="width:${I.budget > 0 ? pct : 100}%;background:${col}"></i></div>
    <p style="margin:0;font-size:14px;color:var(--mute)">${I.budget < 0 ? `<b class="neg">Seu saldo previsto fica negativo em ${fDate(I.neg ? I.neg.d : I.tight.d)} (${R(I.neg ? I.neg.bal : I.tight.bal)}).</b> Vale adiar gastos ou rever as contas desse período.` : `Limite de <b>${R(I.budget)}/dia</b>${I.max && I.max <= I.safe ? ' (seu gasto diário máximo)' : ''}, calculado para o saldo não ficar negativo nos próximos 45 dias. ${tightTxt}`}</p>${I.neg && I.budget >= 0 ? `<p style="margin:6px 0 0;font-size:14px"><b class="neg">Atenção: com o que já foi gasto, o saldo previsto fica negativo em ${fDate(I.neg.d)} (${R(I.neg.bal)}).</b></p>` : ''}</div>
   <div class="chips">${S.goals.length ? `<div class="chip">Guardado em caixinhas<b>${R(boxTot)}</b></div>` : ''}<div class="chip">Previsto no fim do mês<b>${R(I.endBal)}</b></div></div>
-  <div class="row"><button data-a="add">+ Lançar gasto</button><button class="ghost" data-a="bank">Conferir saldo do banco</button><button class="ghost" data-a="sim">Posso comprar?</button><button class="ghost" data-a="import">Importar extrato</button></div></div></div></div></div></div>`;
+  <div class="row"><button data-a="add">${ic('mais')}Lançar gasto</button><button class="ghost" data-a="bank">${ic('banco')}Conferir saldo do banco</button><button class="ghost" data-a="sim">${ic('sacola')}Posso comprar?</button><button class="ghost" data-a="import">${ic('enviar')}Importar extrato</button></div></div></div></div></div></div>`;
   const onb = !S.cfg.onbHide && steps.slice(0, 4).some(x => !x[0]);
   const upHtml = up.map(
     ([k, e]) =>
@@ -178,7 +178,7 @@ function vMes() {
   <div class="mnav"><button class="ghost" data-a="mprev" aria-label="Mês anterior">‹</button><h2 style="text-align:center">${mName(M)}</h2><button class="ghost" data-a="mnext" aria-label="Próximo mês">›</button></div>
   ${M !== C.tM ? `<div class="row" style="justify-content:center;margin:-6px 0 14px"><button class="sm" data-a="mnow">Voltar para ${mName(C.tM)}</button></div>` : ''}
   <div class="sum"><div>Entradas<b class="pos">${R(s.inn)}</b></div><div>Saídas<b>${R(s.out + s.daily)}</b>${s.daily ? `<small>inclui ${R(s.daily)} de gasto diário previsto</small>` : ''}</div><div class="${s.perf < 0 ? 'bad' : 'hl'}">Economia<b>${s.pct == null ? '—' : s.pct.toFixed(0) + '%'}</b><small>sobra ${R(s.perf)} · meta ${S.cfg.savePct || 0}%</small></div><div>Saldo no fim<b class="${s.end < 0 ? 'neg' : ''}">${R(s.end)}</b></div></div>
-  <div class="row" style="justify-content:flex-end;margin:-4px 0 16px"><button class="sm ghost" data-a="import">Importar extrato (OFX)</button></div>
+  <div class="row" style="justify-content:flex-end;margin:-4px 0 16px"><button class="sm ghost" data-a="import">${ic('enviar')}Importar extrato (OFX)</button></div>
   <div class="cols">
   ${sec('m-dias', 'Dia a dia', `<p class="mute" style="margin:0 0 6px;font-size:13px">Valores em R$${tight ? ', arredondados para caber na tela' : ''}</p><div class="days${noD ? ' nod' : ''}"><div class="dhead"><span>Dia</span><span>Entrada</span><span>Saída</span>${noD ? '' : '<span>Diário</span>'}<span>Saldo</span></div>${rows.join('')}</div>${hidden || allDays ? `<button class="sm ghost" data-a="alldays" style="margin-top:10px">${allDays ? 'Mostrar só dias com movimento' : 'Ver todos os dias (' + hidden + ' sem movimento)'}</button>` : ''}`, { open: true })}
   <div class="stack">
